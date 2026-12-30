@@ -1,0 +1,27 @@
+{
+  "name": "أداة شدو ديزاين لتوليد عروض الأسعار",
+  "short_name": "شدو ديزاين",
+  "description": "أداة وكالة شدو الإبداع للدعاية والإعلان لتوليد وتصدير وحفظ عروض الأسعار الاحترافية بصيغة PDF",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f4f2f7",
+  "theme_color": "#5b2c6f",
+  "icons": [
+    {
+      "src": "./logo.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}

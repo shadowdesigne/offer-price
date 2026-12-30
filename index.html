@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>أداة شدو ديزاين لتوليد عروض الأسعار</title>
+  <meta name="description" content="أداة وكالة شدو الإبداع للدعاية والإعلان لتوليد وتصدير وحفظ عروض الأسعار الاحترافية بصيغة PDF">
+  <meta name="theme-color" content="#5b2c6f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="شدو ديزاين">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand-group">
+        <div class="brand-logo-badge">
+          <img src="logo.webp" alt="شدو ديزاين" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="brand-logo-fallback" style="display:none;">شدو<br>ديزاين</span>
+        </div>
+        <div>
+          <h1 class="app-title">أداة شدو ديزاين لتوليد عروض الأسعار</h1>
+          <p class="app-subtitle">وكالة شدو الإبداع للدعاية والإعلان — الرياض</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost-light" id="btn-new-quote">
+          <span>➕</span> عرض جديد
+        </button>
+        <button type="button" class="btn btn-white" id="btn-export-pdf-top">
+          <span>📄</span> تصدير PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs-bar" aria-label="التنقل الرئيسي">
+    <button type="button" class="tab-btn active" data-tab="editor">
+      <span>📝</span> إنشاء / تعديل عرض
+    </button>
+    <button type="button" class="tab-btn" data-tab="history">
+      <span>🗂️</span> العروض المحفوظة
+      <span class="tab-badge" id="saved-count-badge">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="assets">
+      <span>🖼️</span> ملفات الصور
+    </button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="workspace">
+
+    <!-- TAB 1: Editor + Live A4 Preview -->
+    <section id="tab-editor" class="tab-panel active">
+      <div class="editing-banner" id="editing-banner">
+        <span id="editing-banner-text">أنت تقوم الآن بتعديل عرض سعر محفوظ</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-save-as-new">حفظ كعرض جديد</button>
+          <button type="button" class="btn btn-sm btn-danger-outline" id="btn-cancel-edit">إلغاء التعديل</button>
+        </div>
+      </div>
+
+      <div class="editor-layout">
+        <!-- Form Column -->
+        <div class="editor-column">
+
+          <!-- Client & Date Card -->
+          <div class="card">
+            <h2 class="card-title">بيانات العميل والعرض</h2>
+            <div class="form-grid">
+              <div class="form-group full">
+                <label class="form-label" for="client-name">اسم العميل / الشركة</label>
+                <input type="text" id="client-name" class="form-input" placeholder="مثال: شركة مهارة التشييد للمقاولات العامة">
+                <span class="form-hint">يُضاف تلقائياً بصيغة: الساده الكرام في / (الاسم) - سلمهم الله</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="quote-subject">موضوع عرض السعر (بشأن تكلفة)</label>
+                <input type="text" id="quote-subject" class="form-input" value="تصميم بروفايل" placeholder="مثال: تصميم بروفايل">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="quote-date">تاريخ العرض</label>
+                <input type="date" id="quote-date" class="form-input">
+              </div>
+            </div>
+          </div>
+
+          <!-- Services & Pricing Card -->
+          <div class="card">
+            <div class="card-title">
+              <span>تفاصيل الخدمات والأسعار (ريال)</span>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-add-item">➕ إضافة طلب جديد</button>
+            </div>
+
+            <div class="items-list" id="items-list"></div>
+
+            <!-- Discount -->
+            <div class="form-group">
+              <label class="form-label" for="discount-value">خصم / تخفيض اختياري</label>
+              <div class="discount-row">
+                <input type="number" id="discount-value" class="form-input" min="0" step="any" placeholder="0">
+                <select id="discount-type" class="form-select">
+                  <option value="amount">مبلغ (ريال)</option>
+                  <option value="percent">نسبة (%)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- VAT 15% Toggle -->
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">ضريبة القيمة المضافة 15%</span>
+                <span class="toggle-desc">مفعلة تلقائياً وتُحسب على المبلغ بعد الخصم</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="vat-toggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Round Total Toggle -->
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">تقريب الضريبة والإجمالي لأقرب ريال</span>
+                <span class="toggle-desc">مطابق لأسلوب عرض السعر المعتمد (مثال: 509.85 ← 510)</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="round-toggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Live Calculation Summary -->
+            <div class="summary-box">
+              <div class="summary-line">
+                <span>المجموع الفرعي للخدمات</span>
+                <span id="sum-subtotal">0 ريال</span>
+              </div>
+              <div class="summary-line discount" id="sum-discount-row" style="display:none;">
+                <span>الخصم</span>
+                <span id="sum-discount">0 ريال</span>
+              </div>
+              <div class="summary-line vat" id="sum-vat-row">
+                <span>15% ضريبة القيمة المضافة</span>
+                <span id="sum-vat">0 ريال</span>
+              </div>
+              <div class="summary-line total">
+                <span>إجمالي التكلفة</span>
+                <span id="sum-total">0 ريال</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Duration & Notes Card -->
+          <div class="card">
+            <h2 class="card-title">المدة والبنود والشروط</h2>
+            <div class="form-group">
+              <label class="form-label" for="duration-text">مدة إنجاز العمل</label>
+              <input type="text" id="duration-text" class="form-input" value="مدة الإنجاز في غضون 2 : 4 أيام عمل بإذن الله">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="extra-note">البند المتغير (اتركه فارغاً لإخفائه من الملف)</label>
+              <textarea id="extra-note" class="form-textarea" placeholder="اتركه فارغاً إذا لم تكن بحاجة لإضافة بند متغير...">في حال استدعت الحاجة زيادة عدد الصفحات، يتم إشعار العميل بالعدد الإضافي والتكلفة المترتبة عليه لاعتمادها قبل التنفيذ.</textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="validity-days">مدة سريان العرض (بالأيام)</label>
+              <input type="number" id="validity-days" class="form-input" min="1" value="5">
+            </div>
+          </div>
+
+          <!-- Service Policies Checkboxes -->
+          <div class="card">
+            <h2 class="card-title">الخدمات المختارة وصفحات السياسة المرفقة</h2>
+            <p class="form-hint" style="margin-bottom:10px;">
+              صفحة بيانات التحويل والدفع تُضاف تلقائياً مع كل عرض سعر. اختر الخدمات أدناه لإرفاق سياسة كل خدمة في آخر الملف:
+            </p>
+            <div class="policy-grid" id="policy-grid">
+              <label class="policy-option" data-policy="profile">
+                <input type="checkbox" id="chk-profile" checked>
+                <div class="policy-meta">
+                  <span class="policy-name">تصميم بروفايل</span>
+                </div>
+              </label>
+
+              <label class="policy-option" data-policy="ident">
+                <input type="checkbox" id="chk-ident">
+                <div class="policy-meta">
+                  <span class="policy-name">تصميم هوية</span>
+                </div>
+              </label>
+
+              <label class="policy-option" data-policy="web">
+                <input type="checkbox" id="chk-web">
+                <div class="policy-meta">
+                  <span class="policy-name">تصميم موقع إلكتروني</span>
+                </div>
+              </label>
+
+              <label class="policy-option" data-policy="print">
+                <input type="checkbox" id="chk-print">
+                <div class="policy-meta">
+                  <span class="policy-name">خدمة طباعة</span>
+                  <span class="policy-file" style="direction:rtl;">بدون سياسة</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="card">
+            <div class="editor-cta-bar">
+              <button type="button" class="btn btn-success" id="btn-save-quote">
+                <span>💾</span> حفظ عرض السعر
+              </button>
+              <button type="button" class="btn btn-primary" id="btn-export-pdf">
+                <span>🖨️</span> تصدير PDF احترافي
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live A4 Preview Column -->
+        <div class="preview-column">
+          <div class="preview-toolbar">
+            <span class="preview-toolbar-title" id="preview-pages-label">المعاينة الحية — 3 صفحات A4</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <label style="font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" id="chk-show-stamp" checked style="accent-color:var(--brand-purple);">
+                إظهار الختم
+              </label>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-print-preview">تصدير PDF</button>
+            </div>
+          </div>
+
+          <div class="preview-scroll" id="preview-pages-container">
+            <!-- Dynamically populated A4 pages -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Saved Quotes History -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>سجل عروض الأسعار المحفوظة</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-outline" id="btn-export-json">⬇️ تصدير نسخة احتياطية</button>
+            <button type="button" class="btn btn-sm btn-outline" id="btn-import-json">⬆️ استيراد نسخة</button>
+            <input type="file" id="import-json-input" accept=".json" style="display:none;">
+          </div>
+        </div>
+
+        <div class="history-toolbar">
+          <input type="search" id="history-search" class="form-input history-search" placeholder="ابحث باسم العميل أو الموضوع أو التاريخ...">
+        </div>
+
+        <div id="history-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Assets & GitHub Setup Check -->
+    <section id="tab-assets" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">فحص ملفات الصور المطلوبة داخل المجلد</h2>
+        <p class="form-hint" style="font-size:13.5px; line-height:1.7;">
+          عند رفع المشروع على GitHub Pages، ضع الصور الست التالية في <strong>نفس المجلد</strong> بجانب ملف <code>index.html</code> وبنفس الأسماء بالضبط (حساسة لحالة الأحرف):
+        </p>
+        <div class="assets-grid" id="assets-check-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">طريقة الرفع والتثبيت على الهاتف</h2>
+        <ol style="padding-right:20px; font-size:14px; line-height:1.9; color:var(--text-main);">
+          <li>ارفع جميع ملفات الأداة (<code>index.html</code>، <code>style.css</code>، <code>app.js</code>، <code>manifest.json</code>، <code>sw.js</code>) مع صورك الست في مستودع GitHub واحد.</li>
+          <li>من إعدادات المستودع (Settings ← Pages)، فعّل النشر من الفرع الرئيسي (main).</li>
+          <li>افتح الرابط على هاتفك واضغط زر <strong>"تثبيت التطبيق"</strong> الثابت أسفل الشاشة ليظهر كتطبيق مستقل على الشاشة الرئيسية.</li>
+          <li>جميع عروض الأسعار المحفوظة تتخزن تلقائياً في ذاكرة الجهاز، ويمكنك تصدير نسخة احتياطية JSON لنقلها بين الجوال والكمبيوتر.</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom PWA Install Bar -->
+  <div class="pwa-bottom-bar" id="pwa-bottom-bar">
+    <div class="pwa-bar-info">
+      <div class="pwa-bar-icon">ش</div>
+      <div class="pwa-bar-text">
+        <strong>تثبيت أداة شدو ديزاين</strong>
+        <span>أضفها إلى الشاشة الرئيسية لاستخدام أسرع</span>
+      </div>
+    </div>
+    <div class="pwa-bar-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="btn-install-pwa">📲 تثبيت التطبيق</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btn-dismiss-pwa" aria-label="إخفاء">✕</button>
+    </div>
+  </div>
+
+  <!-- In-page Modal -->
+  <div class="modal-backdrop" id="app-modal">
+    <div class="modal-box">
+      <h3 class="modal-title" id="modal-title">عنوان</h3>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" id="modal-close-btn">حسناً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="app-toast">تم الحفظ بنجاح</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
